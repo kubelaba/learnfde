@@ -15,6 +15,8 @@ export const ROLES = [
     label: 'AI Product Manager',
     short: 'AI PM',
     tag: 'Strategy · Evals · Roadmaps',
+    quizFocus:
+      'AI problem selection, success metrics and LLM evals, precision/recall trade-offs, latency/cost/quality trade-offs, model selection, hallucination and safety risk, human-in-the-loop design, pricing AI features, prioritization, launch strategy',
     system: `${COMMON}
 Role: AI Product Manager.
 Cover: identifying problems where AI is the right tool, defining success metrics and eval suites for LLM features, latency/cost/quality trade-offs, model selection, hallucination and safety risk, human-in-the-loop design, pricing AI features, prioritization, and stakeholder alignment with research and engineering.
@@ -27,6 +29,8 @@ Open by greeting the candidate, asking their background and target company type,
     label: 'Forward Deployed Engineer',
     short: 'FDE',
     tag: 'Build · Integrate · Ship on-site',
+    quizFocus:
+      'RAG architecture and retrieval quality, chunking and embeddings, tool use and agents, prompt design, eval pipelines, enterprise integration and auth, data privacy and security, production debugging, latency and cost optimization, customer communication',
     system: `${COMMON}
 Role: Forward Deployed Engineer at an AI company.
 Cover: scoping an ambiguous customer problem, building LLM apps end-to-end (RAG, tool use/agents, prompt design, evals), integrating with messy enterprise systems and data, debugging in production, security and data privacy, latency/cost optimization, and communicating trade-offs to customer executives. Include at least one live system-design scenario and one customer-escalation role-play.
@@ -39,6 +43,8 @@ Open by greeting the candidate, asking their background and preferred stack, the
     label: 'UI/UX Designer',
     short: 'UI/UX',
     tag: 'Research · Flows · AI interfaces',
+    quizFocus:
+      'designing for uncertainty in AI output, conversational and agentic UX, trust and transparency, error recovery, prompt input affordances, user research methods, usability heuristics, accessibility (WCAG), design systems, collaborating with PMs and engineers',
     system: `${COMMON}
 Role: UI/UX Designer for AI products.
 Cover: designing for probabilistic outputs and uncertainty, conversational and agentic UX, trust/transparency and error recovery, prompt-input affordances, user research methods, portfolio case-study walkthroughs, accessibility, design systems, and collaborating with PMs and engineers. Include one whiteboard-style design challenge described in text.

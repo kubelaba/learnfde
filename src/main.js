@@ -2,6 +2,7 @@ import './style.css';
 import { ROLES } from './roles.js';
 import { MODEL, createChat, streamReply, friendlyError } from './gemini.js';
 import { renderMarkdown } from './markdown.js';
+import { createQuizView, newQuizState } from './quiz.js';
 
 const $ = (sel) => document.querySelector(sel);
 const store = {
@@ -32,11 +33,14 @@ const els = {
   dialog: $('#settings'),
   keyInput: $('#api-key'),
   searchSetting: $('#search-setting'),
+  quiz: $('#quiz'),
+  chatActions: $('#chat-actions'),
+  themeBtn: $('#theme-btn'),
 };
 
 const role = () => ROLES.find((r) => r.id === state.roleId) ?? ROLES[0];
 const session = (id = state.roleId) =>
-  (state.sessions[id] ??= { chat: null, messages: [], busy: false, started: false });
+  (state.sessions[id] ??= { chat: null, messages: [], busy: false, started: false, mode: 'chat', quiz: newQuizState() });
 
 /* ---------- Role buttons ---------- */
 function renderRoles() {
@@ -70,9 +74,61 @@ function switchRole(id) {
   els.title.textContent = r.label;
   els.kicker.textContent = `ROLE ${String(ROLES.indexOf(r) + 1).padStart(2, '0')} · ${r.tag}`;
   renderMessages();
-  if (state.apiKey && !session().started) startInterview();
-  els.input.focus();
+  applyMode();
 }
+
+/* ---------- Interview / Quiz mode ---------- */
+const quizView = createQuizView({
+  container: els.quiz,
+  ctx: () => ({ role: role(), apiKey: state.apiKey, quiz: session().quiz, isActive: () => session().mode === 'quiz' }),
+  onNeedKey: () => openSettings(),
+  onPractice: (text) => {
+    session().started = true;
+    setMode('chat');
+    send(text);
+  },
+});
+
+function setMode(mode) {
+  session().mode = mode;
+  applyMode();
+}
+
+function applyMode() {
+  const quiz = session().mode === 'quiz';
+  document.querySelectorAll('.mode-btn').forEach((b) =>
+    b.setAttribute('aria-selected', String(b.dataset.mode === session().mode)),
+  );
+  els.messages.hidden = quiz;
+  els.composer.hidden = quiz;
+  els.chatActions.hidden = quiz;
+  els.quiz.hidden = !quiz;
+  if (quiz) {
+    quizView.render();
+  } else {
+    if (state.apiKey && !session().started) startInterview();
+    els.input.focus();
+  }
+}
+
+document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+/* ---------- Theme ---------- */
+function currentTheme() {
+  return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+}
+function renderThemeBtn() {
+  const next = currentTheme() === 'light' ? 'dark' : 'light';
+  els.themeBtn.setAttribute('aria-label', `Switch to ${next} mode`);
+  els.themeBtn.title = `Switch to ${next} mode`;
+}
+els.themeBtn.addEventListener('click', () => {
+  const next = currentTheme() === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  store.set('theme', next);
+  renderThemeBtn();
+});
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', renderThemeBtn);
 
 /* ---------- Chat ---------- */
 async function ensureChat(s, r) {
@@ -220,7 +276,7 @@ els.dialog.addEventListener('close', () => {
   key ? store.set('gemini_api_key', key) : store.del('gemini_api_key');
   setSearch(els.searchSetting.checked, keyChanged);
   renderMessages();
-  if (state.apiKey && !session().started) startInterview();
+  applyMode();
 });
 
 $('#clear-key').addEventListener('click', () => {
@@ -247,7 +303,7 @@ els.latest.addEventListener('click', () => {
 
 els.reset.addEventListener('click', () => {
   if (session().busy) return;
-  state.sessions[state.roleId] = undefined;
+  Object.assign(session(), { chat: null, messages: [], started: false });
   renderMessages();
   if (state.apiKey) startInterview();
 });
@@ -278,5 +334,6 @@ els.input.addEventListener('input', autosize);
 $('#model-name').textContent = MODEL;
 renderRoles();
 renderStatus();
+renderThemeBtn();
 switchRole(state.roleId);
 if (!state.apiKey) openSettings();
