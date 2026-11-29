@@ -45,6 +45,9 @@ export function renderMarkdown(src) {
     } else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) {
       if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; }
       html += `<li>${inline(m[1])}</li>`;
+    } else if ((m = line.match(/^\s*&gt;\s?(.*)/))) {
+      closeList();
+      html += `<blockquote>${inline(m[1])}</blockquote>`;
     } else if (/^\s*(---|\*\*\*)\s*$/.test(line)) {
       closeList();
       html += '<hr>';
