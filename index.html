@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mock Loop — AI Interviewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-role="pm">
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <div class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">▮</span>
+          <span class="brand-name">MOCK<span class="accent">LOOP</span></span>
+          <span class="brand-sub">AI interviewer for AI roles</span>
+        </div>
+        <div class="topbar-right">
+          <span id="status-pill" class="pill">NO KEY</span>
+          <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="body">
+        <nav class="roles" id="roles" aria-label="Job roles"></nav>
+
+        <main class="chat-panel">
+          <div class="chat-head">
+            <div>
+              <div class="chat-kicker" id="chat-kicker">ROLE 01</div>
+              <h1 class="chat-title" id="chat-title">AI Product Manager</h1>
+            </div>
+            <div class="chat-actions">
+              <button id="search-toggle" class="chip" aria-pressed="false" title="Ground answers with Google Search">
+                <span class="led"></span> Google Search
+              </button>
+              <button id="latest-btn" class="chip" title="Search the web for current openings">Latest openings</button>
+              <button id="reset-btn" class="chip" title="Start this interview over">Restart</button>
+            </div>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite"></div>
+
+          <form class="composer" id="composer">
+            <textarea id="input" rows="1" placeholder="Type your answer…" title="Enter to send, Shift+Enter for a new line"></textarea>
+            <button type="submit" id="send-btn" class="send-btn">SEND</button>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="settings" class="modal">
+      <form method="dialog" id="settings-form">
+        <h2>Settings</h2>
+        <p class="muted">Your Gemini API key stays in this browser (localStorage) and is sent only to Google’s Gemini API. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+        <label class="field">
+          <span>Gemini API key</span>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+        </label>
+        <label class="toggle">
+          <input id="search-setting" type="checkbox" />
+          <span class="switch"></span>
+          <span>Use Google Search grounding (latest job roles, companies, trends)</span>
+        </label>
+        <div class="model-line">Model: <code id="model-name"></code></div>
+        <div class="modal-actions">
+          <button type="button" id="clear-key" class="chip">Forget key</button>
+          <button type="submit" value="save" class="send-btn">SAVE</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
