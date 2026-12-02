@@ -1,42 +1,32 @@
-// Small, safe Markdown renderer: escapes HTML first, then applies block and
-// inline rules (headings, lists, tables, code, quotes, links).
-export const esc = (s) =>
-  String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Minimal, safe Markdown renderer: escapes HTML first, then applies a small
+// set of inline/block rules. Enough for interview feedback output.
+const esc = (s) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function inline(s) {
-  const codes = [];
-  s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-  s = s
+  return s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
-
-const isTableSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
-const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 
 export function renderMarkdown(src) {
   const lines = esc(src).split('\n');
   let html = '';
   let list = null;
   let inCode = false;
-  let lang = '';
   let code = '';
   const closeList = () => {
     if (list) html += `</${list}>`;
     list = null;
   };
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  for (const line of lines) {
     if (line.trim().startsWith('```')) {
       if (inCode) {
-        html += `<div class="code"><div class="code-head"><span>${lang || 'text'}</span><button class="copy-btn" type="button">Copy</button></div><pre><code>${code.replace(/\n$/, '')}</code></pre></div>`;
+        html += `<pre><code>${code}</code></pre>`;
         code = '';
-      } else {
-        closeList();
-        lang = line.trim().slice(3).trim();
-      }
+      } else closeList();
       inCode = !inCode;
       continue;
     }
@@ -45,19 +35,9 @@ export function renderMarkdown(src) {
       continue;
     }
     let m;
-    if (line.includes('|') && isTableSep(lines[i + 1] || '')) {
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) {
       closeList();
-      const head = cells(line);
-      i++;
-      let rows = '';
-      while (i + 1 < lines.length && lines[i + 1].includes('|') && lines[i + 1].trim()) {
-        i++;
-        rows += `<tr>${cells(lines[i]).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`;
-      }
-      html += `<div class="table-wrap"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-    } else if ((m = line.match(/^(#{1,4})\s+(.*)/))) {
-      closeList();
-      const lvl = Math.min(m[1].length + 1, 5);
+      const lvl = Math.min(m[1].length + 2, 6);
       html += `<h${lvl}>${inline(m[2])}</h${lvl}>`;
     } else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) {
       if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; }
@@ -79,20 +59,6 @@ export function renderMarkdown(src) {
     }
   }
   closeList();
-  if (inCode) html += `<div class="code"><div class="code-head"><span>${lang || 'text'}</span><button class="copy-btn" type="button">Copy</button></div><pre><code>${code}</code></pre></div>`;
+  if (inCode) html += `<pre><code>${code}</code></pre>`;
   return html;
-}
-
-/** Wires up Copy buttons inside rendered Markdown (event delegation). */
-export function enableCopyButtons(root) {
-  root.addEventListener('click', (e) => {
-    const btn = e.target.closest('.copy-btn');
-    if (!btn) return;
-    const code = btn.closest('.code')?.querySelector('code');
-    if (!code) return;
-    navigator.clipboard.writeText(code.textContent).then(() => {
-      btn.textContent = 'Copied';
-      setTimeout(() => (btn.textContent = 'Copy'), 1200);
-    });
-  });
 }
